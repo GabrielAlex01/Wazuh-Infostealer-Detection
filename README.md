@@ -79,8 +79,6 @@ Every Layer 1 alert triggers the `custom-telegram.py` integration, sending the f
 SEU-REPO-PUBLICO/
 ├── README.md
 ├── README.pt-BR.md
-├── cleanup/
-│   └── cleanup.ps1                  # Cleanup and firewall restoration script
 └── detection/
     ├── wazuh_rules.xml              # Behavioral detection rules (local_rules.xml)
     ├── wazuh_ossec.xml              # Additions for ossec.conf (AR + Telegram)
