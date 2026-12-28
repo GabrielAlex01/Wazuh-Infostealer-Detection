@@ -78,8 +78,6 @@ Cada alerta da Camada 1 aciona a integração `custom-telegram.py`, enviando ao 
 SEU-REPO-PUBLICO/
 ├── README.md
 ├── README.pt-BR.md
-├── cleanup/
-│   └── cleanup.ps1                  # Script de limpeza e restauração de firewall
 └── detection/
     ├── wazuh_rules.xml              # Regras comportamentais (local_rules.xml)
     ├── wazuh_ossec.xml              # Blocos para ossec.conf (AR + Telegram)
