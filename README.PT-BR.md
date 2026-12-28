@@ -75,7 +75,7 @@ Cada alerta da Camada 1 aciona a integração `custom-telegram.py`, enviando ao 
 ## Estrutura do Repositório
 
 ```
-SEU-REPO-PUBLICO/
+Wazuh-Infostealer-Detection//
 ├── README.md
 ├── README.pt-BR.md
 └── detection/
