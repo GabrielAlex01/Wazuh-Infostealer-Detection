@@ -76,7 +76,7 @@ Every Layer 1 alert triggers the `custom-telegram.py` integration, sending the f
 ## Repository Structure
 
 ```
-SEU-REPO-PUBLICO/
+Wazuh-Infostealer-Detection//
 ├── README.md
 ├── README.pt-BR.md
 └── detection/
