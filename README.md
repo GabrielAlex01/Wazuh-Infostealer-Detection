@@ -1,4 +1,4 @@
-*Read this in* [*Portuguese (pt-BR)*](README.pt-BR.md)
+*Read this in* [*Portuguese (pt-BR)*](README.PT-BR.md)
 
 # Wazuh Infostealer Detection Lab (Ghost C2)
 
