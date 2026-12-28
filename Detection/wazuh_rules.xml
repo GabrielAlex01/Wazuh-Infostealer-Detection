@@ -1,0 +1,81 @@
+<!-- ============================================================ -->
+<!-- Custom detection rules / Regras de deteccao customizadas     -->
+<!-- Behavioral approach: detect TECHNIQUE, not tool              -->
+<!-- Abordagem comportamental: detecta TECNICA, nao ferramenta    -->
+<!--                                                              -->
+<!-- Layer 1: Individual indicators (level 10-12) -> Telegram     -->
+<!-- Camada 1: Indicadores individuais (nivel 10-12) -> Telegram  -->
+<!--                                                              -->
+<!-- Layer 2: Correlation of 2+ indicators (level 14) -> Isolate  -->
+<!-- Camada 2: Correlacao de 2+ indicadores (nivel 14) -> Isolar  -->
+<!--                                                              -->
+<!-- Base SIDs (Wazuh 4.x + Sysmon):                              -->
+<!--   EID 1  (ProcessCreate)  -> 92000                           -->
+<!--   EID 3  (NetworkConnect) -> 92101                           -->
+<!--   EID 11 (FileCreate)     -> 92200                           -->
+<!--   EID 13 (RegistryEvent)  -> 92301                           -->
+<!-- ============================================================ -->
+
+<group name="local,sysmon,stealer,">
+
+  <!-- R1: Suspicious persistence — Run key launching interpreter from writable folder -->
+  <!-- R1: Persistencia suspeita — Run key executando interpretador de pasta gravavel -->
+  <!-- MITRE T1547.001: Boot/Logon Autostart Execution: Registry Run Keys -->
+  <rule id="100104" level="12">
+    <if_sid>92301</if_sid>
+    <field name="win.eventdata.details" type="pcre2">(?i)(wscript|cscript|powershell|python|pythonw|mshta).{0,120}(appdata|roaming|programdata|\\temp\\|\\public\\)</field>
+    <description>Persistencia suspeita: Run key executa interpretador a partir de pasta gravavel pelo usuario</description>
+    <mitre><id>T1547.001</id></mitre>
+    <group>persistence,stealer_c2,</group>
+  </rule>
+
+  <!-- R2: Launcher chain — script interpreter spawning another interpreter -->
+  <!-- R2: Cadeia de lancamento — interpretador de script gerando outro interpretador -->
+  <!-- MITRE T1059.005/T1059.001: Command and Scripting Interpreter -->
+  <rule id="100103" level="12">
+    <if_sid>92000</if_sid>
+    <field name="win.eventdata.parentImage" type="pcre2">(?i)(wscript|cscript|mshta)\.exe$</field>
+    <field name="win.eventdata.image" type="pcre2">(?i)(powershell|powershell_ise|python|pythonw|cmd)\.exe$</field>
+    <description>Launcher chain: interpretador de script gerando outro interpretador ($(win.eventdata.parentImage) -> $(win.eventdata.image))</description>
+    <mitre><id>T1059.005</id><id>T1059.001</id></mitre>
+    <group>execution,stealer_c2,</group>
+  </rule>
+
+  <!-- R3: Suspected C2 beacon — interpreter connecting to public IP -->
+  <!-- R3: Beacon C2 suspeito — interpretador conectando a IP publico -->
+  <!-- MITRE T1071.001: Application Layer Protocol: Web Protocols -->
+  <rule id="100102" level="12">
+    <if_sid>92101</if_sid>
+    <field name="win.eventdata.image" type="pcre2">(?i)(powershell|powershell_ise|python|pythonw|wscript|cscript|mshta|cmd)\.exe$</field>
+    <field name="win.eventdata.destinationIp" type="pcre2">^(?!10\.|127\.|169\.254\.|192\.168\.|172\.(1[6-9]|2[0-9]|3[0-1])\.)\d{1,3}(\.\d{1,3}){3}$</field>
+    <description>C2 suspeito: interpretador conectando a IP publico $(win.eventdata.destinationIp):$(win.eventdata.destinationPort)</description>
+    <mitre><id>T1071.001</id></mitre>
+    <group>command_control,stealer_c2,</group>
+  </rule>
+
+  <!-- R4: Script file drop — script created in writable folder -->
+  <!-- R4: File drop de script — script criado em pasta gravavel -->
+  <!-- MITRE T1105/T1036.005: Ingress Tool Transfer / Match Legitimate Name -->
+  <rule id="100105" level="10">
+    <if_sid>92200</if_sid>
+    <field name="win.eventdata.targetFilename" type="pcre2">(?i)(\\appdata\\|\\roaming\\|\\programdata\\|\\temp\\|\\public\\).+\.(vbs|ps1|py|pyw|bat|cmd|hta|js|wsf)$</field>
+    <description>File drop: script criado em pasta gravavel $(win.eventdata.targetFilename)</description>
+    <mitre><id>T1105</id><id>T1036.005</id></mitre>
+    <group>delivery,stealer_c2,</group>
+  </rule>
+
+  <!-- R5: CORRELATION — 2+ indicators on same host within 5 min -> auto-isolate -->
+  <!-- R5: CORRELACAO — 2+ indicadores no mesmo host em 5 min -> isolamento automatico -->
+  <rule id="100110" level="14" frequency="2" timeframe="300">
+    <if_matched_group>stealer_c2</if_matched_group>
+    <same_agent />
+    <description>CORRELACAO: multiplos indicadores de comportamento malicioso detectados no mesmo host em menos de 5 minutos — ISOLAMENTO AUTOMATICO</description>
+    <mitre>
+      <id>T1547.001</id>
+      <id>T1071.001</id>
+      <id>T1059.001</id>
+    </mitre>
+    <group>correlation,stealer_c2,isolate,</group>
+  </rule>
+
+</group>

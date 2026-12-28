@@ -1,0 +1,52 @@
+<!-- ============================================================ -->
+<!-- Blocks to ADD to the manager's ossec.conf                    -->
+<!-- Blocos para ADICIONAR ao ossec.conf do manager               -->
+<!--                                                              -->
+<!-- 1. <command>  — defines the AR script                        -->
+<!-- 2. <active-response> — ties the command to rule 100110       -->
+<!-- 3. <integration> — Telegram notifications                    -->
+<!-- ============================================================ -->
+
+
+<!-- ==================== ACTIVE RESPONSE ======================= -->
+
+<!-- AR command definition / Definicao do comando AR -->
+<!-- Points to stealer-quarantine.cmd on the agent -->
+<!-- Aponta para stealer-quarantine.cmd no agente -->
+<ossec_config>
+  <command>
+    <name>stealer-quarantine</name>
+    <executable>stealer-quarantine.cmd</executable>
+    <timeout_allowed>yes</timeout_allowed>
+  </command>
+
+  <!-- Trigger: fires on correlation rule 100110 (level 14) -->
+  <!-- Gatilho: dispara na regra de correlacao 100110 (nivel 14) -->
+  <!-- Timeout: auto-removes quarantine after 1 hour -->
+  <!-- Timeout: remove quarentena automaticamente apos 1 hora -->
+  <active-response>
+    <disabled>no</disabled>
+    <command>stealer-quarantine</command>
+    <location>local</location>
+    <rules_id>100110</rules_id>
+    <timeout>3600</timeout>
+  </active-response>
+</ossec_config>
+
+
+<!-- ==================== TELEGRAM =============================== -->
+
+<!-- Telegram integration / Integracao com Telegram -->
+<!-- Sends alert details to the SOC channel -->
+<!-- Envia detalhes do alerta para o canal do SOC -->
+<!-- Replace <BOT_TOKEN> and <CHAT_ID> with your values -->
+<!-- Substitua <BOT_TOKEN> e <CHAT_ID> pelos seus valores -->
+<ossec_config>
+  <integration>
+    <name>custom-telegram</name>
+    <hook_url>https://api.telegram.org/bot<BOT_TOKEN>/sendMessage</hook_url>
+    <api_key><CHAT_ID></api_key>
+    <group>stealer_c2</group>
+    <alert_format>json</alert_format>
+  </integration>
+</ossec_config>

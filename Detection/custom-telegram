@@ -1,0 +1,9 @@
+#!/bin/sh
+# Telegram integration wrapper / Wrapper da integracao Telegram
+# Uses system python (not Wazuh's embedded) to avoid SSL issues
+# Usa python do sistema (nao o embarcado do Wazuh) para evitar erros de SSL
+ALERT_FILE=$1
+API_KEY=$2
+HOOK_URL=$3
+SCRIPT_DIR=$(dirname $0)
+/usr/bin/python3 ${SCRIPT_DIR}/custom-telegram.py "$ALERT_FILE" "$API_KEY" "$HOOK_URL"
