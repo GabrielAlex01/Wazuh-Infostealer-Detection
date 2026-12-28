@@ -203,19 +203,6 @@ Embora o código do servidor C2 permaneça privado, o ambiente de testes na AWS 
 | Captura de Input: Keylogging | T1056.001 | Captura de teclas via `GetAsyncKeyState` |
 | Transferência de Ferramenta | T1105 | Gravação de scripts em pasta gravável pelo usuário |
 
----
-
-## Limpeza e Restauração
-
-Para remover os artefatos de teste e restaurar manualmente a política padrão do Windows Firewall caso o host tenha sido isolado, execute `cleanup/cleanup.ps1` como Administrador:
-
-```powershell
-powershell -ExecutionPolicy Bypass -File cleanup\cleanup.ps1
-```
-
-O script encerra processos do laboratório, remove arquivos criados nos caminhos de teste, limpa chaves de persistência no registro, remove exclusões temporárias de teste e restaura as regras de quarentena do Wazuh no firewall.
-
----
 
 ## Solução de Problemas
 
