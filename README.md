@@ -204,19 +204,6 @@ While the C2 server code remains private, the AWS lab receiver was deployed insi
 | Input Capture: Keylogging | T1056.001 | Keystroke capture via `GetAsyncKeyState` |
 | Ingress Tool Transfer | T1105 | Script files written to user-writable folders |
 
----
-
-## Cleanup & Restoration
-
-To remove test artifacts and manually restore the default Windows Firewall policy after host isolation, run `cleanup/cleanup.ps1` as Administrator:
-
-```powershell
-powershell -ExecutionPolicy Bypass -File cleanup\cleanup.ps1
-```
-
-The script terminates lab processes, removes files from test paths, cleans up Registry persistence keys, removes temporary test exclusions, and restores the Wazuh quarantine firewall rules.
-
----
 
 ## Troubleshooting
 
